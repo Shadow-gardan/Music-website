@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="Music.css">
+  <title>Music Player</title>
+</head>
+<body>
+
+<video autoplay loop muted id="bg-video">
+  <source src="Mysterious.mp4" type="video/mp4">
+</video>
+
+<div class="container">
+  <!-- Audio Element -->
+  <audio id="audioPlayer" controls>
+    <source id="audioSource" type="audio/mpeg">
+  </audio>
+
+  <!-- Unified File Input -->
+  <div class="file">
+    <input type="file" id="fileInput" multiple accept="audio/*,.txt">
+  </div>
+
+  <!-- Controls -->
+ <div class="buttons">
+  <button onclick="prevAudio()"><i class="fa-solid fa-backward" style="color: #00d5ff;"></i></button>
+  <button onclick="playAudio()"><i class="fa-solid fa-play" style="color: #00d5ff;"></i></button>
+  <button onclick="pauseAudio()"><i class="fa-solid fa-pause" style="color: #00d5ff;"></i></button>
+  <button onclick="resumeAudio()"><i class="fa-solid fa-rotate-right" style="color: #00d5ff;"></i></button>
+  <button onclick="stopAudio()"><i class="fa-solid fa-stop" style="color: #00d5ff;"></i></button>
+  <button onclick="nextAudio()"><i class="fa-solid fa-forward" style="color: #00d5ff;"></i></button>
+</div>
+</div>
+
+<div class="upload">
+  <div id="fileContents"></div>
+</div>
+
+<script>
+ const audio = document.getElementById("audioPlayer");
+const audioSource = document.getElementById("audioSource");
+const fileInput = document.getElementById("fileInput");
+const fileContents = document.getElementById("fileContents");
+
+let audioFiles = []; // Store audio files
+let currentAudioIndex = 0;
+
+fileInput.addEventListener("change", function (event) {
+  const files = Array.from(event.target.files);
+  fileContents.innerHTML = '';
+  audioFiles = []; // Reset list
+  currentAudioIndex = 0;
+
+  files.forEach((file, index) => {
+    const fileType = file.type;
+
+    if (fileType.startsWith("audio/")) {
+      audioFiles.push(file); // Store audio files for navigation
+    } else if (fileType === "text/plain") {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const fileBlock = document.createElement("div");
+        fileBlock.style.border = "1px solid #ccc";
+        fileBlock.style.padding = "10px";
+        fileBlock.style.marginTop = "10px";
+        fileBlock.innerHTML = `<strong>${file.name}</strong><pre>${e.target.result}</pre>`;
+        fileContents.appendChild(fileBlock);
+      };
+      reader.onerror = function () {
+        const errorBlock = document.createElement("div");
+        errorBlock.textContent = `Error reading ${file.name}`;
+        fileContents.appendChild(errorBlock);
+      };
+      reader.readAsText(file);
+    }
+  });
+
+  if (audioFiles.length > 0) {
+    loadAndPlayAudio(currentAudioIndex);
+  }
+});
+
+function loadAndPlayAudio(index) {
+  const file = audioFiles[index];
+  if (file) {
+    const url = URL.createObjectURL(file);
+    audioSource.src = url;
+    audio.load();
+    audio.play();
+  }
+}
+
+function playAudio() {
+  audio.play();
+}
+
+function pauseAudio() {
+  audio.pause();
+}
+
+function resumeAudio() {
+  if (audio.paused) audio.play();
+}
+
+function stopAudio() {
+  audio.pause();
+  audio.currentTime = 0;
+}
+
+function nextAudio() {
+  if (audioFiles.length > 0) {
+    currentAudioIndex = (currentAudioIndex + 1) % audioFiles.length;
+    loadAndPlayAudio(currentAudioIndex);
+  }
+}
+
+function prevAudio() {
+  if (audioFiles.length > 0) {
+    currentAudioIndex = (currentAudioIndex - 1 + audioFiles.length) % audioFiles.length;
+    loadAndPlayAudio(currentAudioIndex);
+  }
+}
+
+</script>
+
+</body>
+</html>
